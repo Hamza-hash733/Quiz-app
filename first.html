@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quiz App</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+    .quiz-container {
+        background: #fff;
+        padding: 20px;
+        width: 400px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        text-align: center;
+    }
+
+    h1 {
+        margin-bottom: 10px;
+    }
+
+    .timer {
+        font-size: 18px;
+        color: red;
+        margin-bottom: 10px;
+    }
+
+    .question {
+        font-size: 20px;
+        margin-bottom: 15px;
+    }
+
+    .answers button {
+        display: block;
+        width: 100%;
+        margin: 5px 0;
+        padding: 10px;
+        border: none;
+        background: #3498db;
+        color: #fff;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    /* Hover effect */
+    .answers button:hover {
+        background: #2980b9;
+    }
+
+    /* Selected answer */
+    .answers button.selected {
+        background: #1f618d;
+    }
+
+    .next-btn {
+        margin-top: 10px;
+        padding: 10px;
+        width: 100%;
+        background: #2ecc71;
+        border: none;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .next-btn:hover {
+        background: #27ae60;
+    }
+
+    .hidden {
+        display: none;
+    }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+    <h1>Quiz App</h1>
+    <div class="timer">Time: <span id="time">80</span>s</div>
+    <div id="quiz">
+        <div class="question" id="question"></div>
+        <div class="answers" id="answers"></div>
+        <button class="next-btn" onclick="nextQuestion()">Next</button>
+    </div>
+    <div id="result" class="hidden"></div>
+</div>
+
+<script>
+const questions = [
+    {q: "What is the fist operation?", a: ["Condensation","Evaporation","Melting","Freezing"], correct: 1},
+    {q: "What the steps that occur in water cycle?", a: ["Evaporation","Runoff","Preceptation","Condensation"], correct: 1},
+    {q: "Wich device is used to measure atmosphric pressure?", a: ["Baroeter","Radar","Anemoneter","Weather ballon"], correct: 0},
+    {q: "What is the last operation metrolgists do?", a: ["Anlaysing data","Putting all together","Collecting data","Use computer"], correct: 1},
+    {q: "When you put cold air in th lower bottle and warm air in the higher bottle, What happen to the air?", a: ["cold and warm air will go down","Air will not mix","Air will mix","None"], correct: 1},
+    {q: "Wich device is used to measure wind speed?", a: ["Satalites","Anemoneter","Radar","Thermometer"], correct: 1},
+    {q: "What is the second operation occur in water cycle?", a: ["Collect","Precepetation","Condensation","Evaprotion"], correct: 2},
+    {q: "When warm air rises up and cold air go down what this called?", a: ["Convection current","Mixing air","Air rises","Air go down"], correct: 0},
+    {q: "What is last step occur in water cycle?", a: ["Preceptation","Evaporation","Runoff","Collection"], correct: 3},
+    {q: "What is the type of sun ray that occur in the 2 poles?", a: ["inclieded","perpindeculur","very slanted","slanted"], correct: 2}
+];
+let current = 0;
+let score = 0;
+let selected = null;
+let timeLeft = 80;
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const resultEl = document.getElementById("result");
+const timeEl = document.getElementById("time");
+function loadQuestion() {
+    selected = null;
+    let q = questions[current];
+    questionEl.innerText = q.q;
+    answersEl.innerHTML = "";
+
+    q.a.forEach((answer, index) => {
+        let btn = document.createElement("button");
+        btn.innerText = answer;
+
+        btn.onclick = () => selectAnswer(btn, index);
+
+        answersEl.appendChild(btn);
+    });
+}
+function selectAnswer(button, index) {
+    selected = index;
+    document.querySelectorAll(".answers button").forEach(btn => {
+        btn.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+}
+function nextQuestion() {
+    if (selected === null) return;
+
+    if (selected === questions[current].correct) {
+        score++;
+    }
+
+    current++;
+
+    if (current < questions.length) {
+        loadQuestion();
+    } else {
+        endQuiz();
+    }
+}
+function endQuiz() {
+    document.getElementById("quiz").classList.add("hidden");
+    resultEl.classList.remove("hidden");
+    resultEl.innerHTML = `<h2>Your Score: ${score} / ${questions.length}</h2>`;
+}
+function startTimer() {
+    let timer = setInterval(() => {
+        timeLeft--;
+        timeEl.innerText = timeLeft;
+
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            endQuiz();
+        }
+    }, 1000);
+}
+// Start app
+loadQuestion();
+startTimer();
+</script>
+
+</body>
+</html>
